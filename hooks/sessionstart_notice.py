@@ -102,20 +102,10 @@ def child_environment() -> dict[str, str]:
 #: **ジョブが 1 度も実行されない**。ここは起動時に唯一詳しい使い方を出す場所なので、
 #: 間違いはそのまま全セッションへ配られる。
 #: ``tests/test_hooks.py`` が ``cli.build_parser()`` の必須オプションと突き合わせている。
-USAGE = """**何を資源として宣言するかの基準**: その処理が他セッションと競合しうるもので、
-競合したときに重大な結果（ジョブの失敗・データ破損・長時間の手戻り）になるなら宣言する。
-資源の種類は問わない。資源 ID も申告も自由記述で、判断するのはあなたである。
-使う前に:
-  1. その資源の状態を**自分で調べる**（調べ方はあなたが決める。本ツールは資源を知らない）
-  2. rb run --res <資源ID> --job "<説明>" --observed "<何を見たか>" --eta "<終わる見込み>"
-            --found busy|free|unknown -- <コマンド>
-     rb run は宣言・ログ・終了時の自動解放をまとめて行う。手動なら rb claim / rb release
-     --eta は判断には使わない。一度考えさせるために必須にしてある
-**掲示板の確認は必ず rb status（引数なし・全件）で行う。資源名を指定しない。**
-掲示板は全部読むものである。1 台のマシンが扱う資源はそう多くない。
-資源 ID は自由記述なので表記が揺れ（大文字と小文字は別の資源になる）、名指しでは
-相手の宣言が見えず「空き」と出る。全件なら見えるので、先の表記に合わせられる。
-作業を始めるときも読むこと（先に誰かが触っていれば別の進め方を選べる）。"""
+USAGE = """**宣言の基準**: 他セッションと競合し、競合すると重大な結果（ジョブの失敗・データ破損・長い手戻り）になる処理は宣言する。資源の種類は問わない。資源 ID と申告は自由記述で、判断はあなたがする。
+使う前に資源の状態を**自分で調べる**。そのうえで次で実行する（宣言・ログ・終了時の解放をまとめて行う。手動なら rb claim / rb release。--eta は判断に使わない）:
+  rb run --res <資源ID> --job "<説明>" --observed "<何を見たか>" --eta "<終わる見込み>" --found busy|free|unknown -- <コマンド>
+**掲示板は必ず rb status（引数なし・全件）で読む。資源名を指定しない。** 資源 ID は表記が揺れ（大文字と小文字は別の資源）、名指しでは相手の宣言が見えない。作業を始めるときも読む。"""
 
 
 #: これを設定すると 3 つのフックとも即座に黙る（値は何でもよい。空文字は無効扱い）。
@@ -285,31 +275,20 @@ MESSAGES: dict[str, dict[str, str]] = {
     "usage": {
         "ja": USAGE,
         "en": (
-            "**Criterion for declaring something as a resource**: Declare it if the "
-            "operation could conflict with another session and such a conflict "
-            "would have serious consequences (job failure, data corruption, or "
-            "lengthy rework). The type of resource does not matter. Resource IDs "
-            "and declaration details are free-form; you decide.\n"
-            "Before using it:\n"
-            "  1. **Investigate the resource's state yourself** (you decide how; "
-            "this tool does not know about resources)\n"
-            '  2. rb run --res <resource-id> --job "<description>" '
-            '--observed "<what you saw>" --eta "<expected finish>"\n'
-            "            --found busy|free|unknown -- <command>\n"
-            "     rb run bundles the declaration, logging, and automatic release "
-            "of the declaration on exit. For manual use: rb claim / rb release\n"
-            "     --eta is never used for any decision; it is required only to "
-            "make you consider the expected finish time once\n"
-            "**Always check the entire board with rb status (no arguments). "
-            "Never specify a resource name.**\n"
-            "The point is to read the entire board. A single machine has "
-            "relatively few resources. Resource IDs are free-form, so their "
-            "spelling varies (different letter case means a different resource). "
-            "Looking up one spelling can hide another session's declaration and "
-            'make the resource appear "free". Reading the entire board lets you '
-            "use the spelling already in use.\n"
-            "You must also check the board when you start work (if someone is "
-            "already using a resource, you can choose a different approach)."
+            "**Criterion for declaring something as a resource**: declare an operation that could conflict with "
+            "another session where a conflict would be serious (job failure, data "
+            "corruption, lengthy rework). Resource IDs and notes are free-form; "
+            "any kind of resource counts; you decide.\n"
+            "Check the resource's state yourself first, then run (declaration, "
+            "logging and release on exit in one step; manual: rb claim / rb "
+            "release; --eta is never used for decisions):\n"
+            '  rb run --res <resource-id> --job "<description>" --observed '
+            '"<what you saw>" --eta "<expected finish>" --found '
+            "busy|free|unknown -- <command>\n"
+            "**Always read the whole board with rb status (no arguments).** "
+            "Resource IDs vary in spelling (letter case makes a different "
+            "resource), so naming one can hide another session's declaration. "
+            "Read it when you start work, too."
         ),
     },
     "no_job": {"ja": "(ジョブ未記入)", "en": "(no job noted)"},
