@@ -840,3 +840,19 @@ def test_usage_tells_you_to_read_the_whole_board(tmp_path: Path) -> None:
 
     assert "引数なし" in text
     assert "資源名を指定しない" in text
+
+
+def test_the_startup_usage_stays_short_but_keeps_the_four_essentials() -> None:
+    """起動時の案内は 4 行以内で、残すと決めた 4 点を日英とも持つ（issue #35）。
+
+    全セッションが起動のたびに払う文脈なので、長さに上限を置く。短さだけを守ると
+    必要な点まで削れるため、削らないと決めたものも同じ検査で固定する。
+    """
+    module = load_hook_module()
+    for lang in ("ja", "en"):
+        usage = module.tr("usage", lang)
+        assert usage.count("\n") + 1 <= 4, f"{lang}: 案内が 4 行を超えた"
+        assert len(usage.encode("utf-8")) <= 1000, f"{lang}: 案内が 1000 バイトを超えた"
+        for option in ("--job", "--observed", "--eta", "--found"):
+            assert option in usage, f"{lang}: 必須の引数 {option} が無い"
+        assert "rb status" in usage, f"{lang}: rb status の案内が無い"
