@@ -102,10 +102,19 @@ def child_environment() -> dict[str, str]:
 #: **ジョブが 1 度も実行されない**。ここは起動時に唯一詳しい使い方を出す場所なので、
 #: 間違いはそのまま全セッションへ配られる。
 #: ``tests/test_hooks.py`` が ``cli.build_parser()`` の必須オプションと突き合わせている。
-USAGE = """**宣言の基準**: 他セッションと競合し、競合すると重大な結果（ジョブの失敗・データ破損・長い手戻り）になる処理は宣言する。資源の種類は問わない。資源 ID と申告は自由記述で、判断はあなたがする。
-使う前に資源の状態を**自分で調べる**。そのうえで次で実行する（宣言・ログ・終了時の解放をまとめて行う。手動なら rb claim / rb release。--eta は判断に使わない）:
-  rb run --res <資源ID> --job "<説明>" --observed "<何を見たか>" --eta "<終わる見込み>" --found busy|free|unknown -- <コマンド>
-**掲示板は必ず rb status（引数なし・全件）で読む。資源名を指定しない。** 資源 ID は表記が揺れ（大文字と小文字は別の資源）、名指しでは相手の宣言が見えない。作業を始めるときも読む。"""
+USAGE = (
+    "**宣言の基準**: 他セッションと競合し、競合すると重大な結果"
+    "（ジョブの失敗・データ破損・長い手戻り）になる処理は宣言する。"
+    "資源の種類は問わない。資源 ID と申告は自由記述で、判断はあなたがする。\n"
+    "使う前に資源の状態を**自分で調べる**。そのうえで次で実行する"
+    "（宣言・ログ・終了時の解放をまとめて行う。手動なら rb claim / rb release。"
+    "--eta は判断に使わない）:\n"
+    '  rb run --res <資源ID> --job "<説明>" --observed "<何を見たか>" '
+    '--eta "<終わる見込み>" --found busy|free|unknown -- <コマンド>\n'
+    "**掲示板は必ず rb status（引数なし・全件）で読む。資源名を指定しない。** "
+    "資源 ID は表記が揺れ（大文字と小文字は別の資源）、名指しでは相手の宣言が見えない。"
+    "作業を始めるときも読む。"
+)
 
 
 #: これを設定すると 3 つのフックとも即座に黙る（値は何でもよい。空文字は無効扱い）。
@@ -275,10 +284,10 @@ MESSAGES: dict[str, dict[str, str]] = {
     "usage": {
         "ja": USAGE,
         "en": (
-            "**Criterion for declaring something as a resource**: declare an operation that could conflict with "
-            "another session where a conflict would be serious (job failure, data "
-            "corruption, lengthy rework). Resource IDs and notes are free-form; "
-            "any kind of resource counts; you decide.\n"
+            "**Criterion for declaring something as a resource**: declare an "
+            "operation that could conflict with another session where a conflict "
+            "would be serious (job failure, data corruption, lengthy rework). "
+            "Resource IDs and notes are free-form; any kind of resource counts; you decide.\n"
             "Check the resource's state yourself first, then run (declaration, "
             "logging and release on exit in one step; manual: rb claim / rb "
             "release; --eta is never used for decisions):\n"
